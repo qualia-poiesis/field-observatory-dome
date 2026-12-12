@@ -1,0 +1,199 @@
+// Azimuthal Patinated-Bronze & Limestone Field Observatory Dome — Multi-Material Imported & Sealed HMC v2 Assembly
+requires [capability("capability.invoke")];
+
+let m_pale_limestone_drum_raw = capability.invoke("hypermedia.manifold.import_mesh", {input:"observatory--pale-limestone.glb",format:"glb"});
+let m_pale_limestone_drum = m_pale_limestone_drum_raw;
+let m_shadow_metal_ring_raw = capability.invoke("hypermedia.manifold.import_mesh", {input:"observatory--shadow-metal.glb",format:"glb"});
+let m_shadow_metal_ring = m_shadow_metal_ring_raw;
+let m_patinated_bronze_dome_raw = capability.invoke("hypermedia.manifold.import_mesh", {input:"observatory--patinated-bronze.glb",format:"glb"});
+let m_patinated_bronze_dome = capability.invoke("hypermedia.manifold.simplify", {mesh:m_patinated_bronze_dome_raw,mode:"decimate",target_triangles:5200,max_error:0.004,attribute_policy:"discard"});
+let m_receiver_ceramic_aperture_raw = capability.invoke("hypermedia.manifold.import_mesh", {input:"observatory--receiver-ceramic.glb",format:"glb"});
+let m_receiver_ceramic_aperture = capability.invoke("hypermedia.manifold.simplify", {mesh:m_receiver_ceramic_aperture_raw,mode:"decimate",target_triangles:5200,max_error:0.004,attribute_policy:"discard"});
+let assembly = capability.invoke("hypermedia.manifold.sweep_assembly_profile", {title:"Azimuthal Patinated-Bronze & Limestone Field Observatory Dome",attribute_policy:"discard",parts:[{key:"pale_limestone_drum",mesh:m_pale_limestone_drum,semantic_id:"made:ObservatoryMasonryDrum#pale_limestone_drum",color:[0.830,0.800,0.730,1.000],roughness:0.82,metallic:0.02,shading:"smooth"},{key:"shadow_metal_ring",parent:"pale_limestone_drum",mesh:m_shadow_metal_ring,semantic_id:"made:AzimuthTrackRing#shadow_metal_ring",color:[0.200,0.220,0.240,1.000],roughness:0.38,metallic:0.84,shading:"smooth"},{key:"patinated_bronze_dome",parent:"pale_limestone_drum",mesh:m_patinated_bronze_dome,semantic_id:"made:RotatingObservatoryDome#patinated_bronze_dome",color:[0.520,0.400,0.240,1.000],roughness:0.34,metallic:0.82,shading:"smooth"},{key:"receiver_ceramic_aperture",parent:"pale_limestone_drum",mesh:m_receiver_ceramic_aperture,semantic_id:"made:OpticalReceiverAperture#receiver_ceramic_aperture",color:[0.910,0.920,0.900,1.000],roughness:0.26,metallic:0.08,shading:"smooth"}]});
+
+let dom_ax_1_sockets = "poiesis:hasPlantingSocket poiesis:hasStockingSocket";
+let frame_mesh = assembly.mesh;
+let unwrapped = capability.invoke("hypermedia.surface.unwrap_slim", { mesh: frame_mesh, iterations: 6 });
+let mikkt = capability.invoke("hypermedia.surface.compute_mikktspace", { mesh: frame_mesh, uvs: unwrapped.uvs });
+let surface_maps = capability.invoke("hypermedia.surface.synthesize_maps", {
+    side: 512, seed: 20260305, tint: [0.6400, 0.5400, 0.3800], contrast: 0.28, relief: 0.004,
+    bands: [8, 3], band_strength: 0.30, roughness: 0.380, metallic: 0.450
+});
+let surface_pbr_set = capability.invoke("hypermedia.surface.pack_pbr_set", {
+    colour: surface_maps.colour, normal: surface_maps.normal, orm: surface_maps.orm
+});
+let bsdf = capability.invoke("hypermedia.surface.compile_bsdf_graph", {
+    closure: "principled_v2", base_color: [0.6400, 0.5400, 0.3800],
+    roughness: 0.380, metallic: 0.450, ior: 1.5, coat_weight: 0.0, thin_film_nm: 0.0
+});
+let pbr_base = capability.invoke("hypermedia.manifold.compile_10d_pbr", {
+    mesh: frame_mesh, source_10d: unwrapped.container_10d, tangents: mikkt.tangents, bsdf_graph: bsdf.bsdf_json,
+    colour_map: surface_pbr_set.colour, normal_map: surface_pbr_set.normal, orm_map: surface_pbr_set.orm,
+    albedo: surface_maps.colour, entity_iri: "https://qualia.poiesis.org/entities/field-observatory-dome", topology: true, spatial_index: true
+});
+let skl2 = capability.invoke("hypermedia.kinetics.compile_skl2_rig", {
+    source: pbr_base,
+    joints: [
+        {iri:"https://qualia.poiesis.org/entities/field-observatory-dome#masonry_drum",swing_twist_rad:[0.01000,0.01000,-0.01000,0.01000],solver_regime:0,bone_length_m:2.40000,segment_mass_kg:5600.00000,epistemic_tier:1,confidence_q8:242},
+        {iri:"https://qualia.poiesis.org/entities/field-observatory-dome#azimuth_dome_turret",parent:0,swing_twist_rad:[0.02000,0.02000,-3.14000,3.14000],solver_regime:1,bone_length_m:2.60000,segment_mass_kg:2800.00000,epistemic_tier:1,confidence_q8:242},
+        {iri:"https://qualia.poiesis.org/entities/field-observatory-dome#zenith_shutter_receiver",parent:1,swing_twist_rad:[0.95000,0.02000,0.00000,1.45000],solver_regime:1,bone_length_m:1.40000,segment_mass_kg:500.00000,epistemic_tier:1,confidence_q8:242}
+    ]
+});
+let rig_binds = [
+        {iri:"https://qualia.poiesis.org/entities/field-observatory-dome#masonry_drum",world_position_m:[0.0,0.000,0.0],world_rotor_wxyz:[1.0,0.0,0.0,0.0]},
+        {iri:"https://qualia.poiesis.org/entities/field-observatory-dome#azimuth_dome_turret",world_position_m:[0.0,1.657,0.0],world_rotor_wxyz:[1.0,0.0,0.0,0.0]},
+        {iri:"https://qualia.poiesis.org/entities/field-observatory-dome#zenith_shutter_receiver",world_position_m:[0.0,3.315,0.0],world_rotor_wxyz:[1.0,0.0,0.0,0.0]}
+];
+let base_skin = capability.invoke("hypermedia.kinetics.bind_skin_and_morphs", {
+    source: skl2.container_10d, rig: skl2.rig, binds: rig_binds, method: "envelope",
+    falloff_m: 3.92, actor_group_iri: "https://qualia.poiesis.org/entities/field-observatory-dome#masonry_drum", context_iri: "https://qualia.poiesis.org/entities/field-observatory-dome"
+});
+let skinned = capability.invoke("hypermedia.kinetics.bind_skin_and_morphs", {
+    source: skl2.container_10d, rig: skl2.rig, binds: rig_binds, method: "envelope",
+    falloff_m: 3.92, actor_group_iri: "https://qualia.poiesis.org/entities/field-observatory-dome#masonry_drum", context_iri: "https://qualia.poiesis.org/entities/field-observatory-dome",
+    morph_targets: [
+        { iri: "https://qualia.poiesis.org/entities/field-observatory-dome#morph_primary_flex", deltas: [{ vertex: 0, position_m: [0.0, 0.008, 0.0] }, { vertex: 1, position_m: [0.0, 0.005, 0.003] }] },
+        { iri: "https://qualia.poiesis.org/entities/field-observatory-dome#morph_secondary_settle", deltas: [{ vertex: 2, position_m: [0.0, -0.006, 0.0] }, { vertex: 3, position_m: [0.003, -0.004, 0.0] }] }
+    ]
+});
+let pheno_a = capability.invoke("hypermedia.kinetics.step_cartoon_kinetics", {
+    source: base_skin.mesh, steps: 2, step_s: 0.02, mass_kg: 8366.000, rest_height_m: 3.900,
+    pivot_m: [0.0, 0.0, 0.0], initial_spring_displacement_m: -0.008, initial_spring_velocity_m_s: 0.0
+});
+let pheno_b = capability.invoke("hypermedia.kinetics.step_cartoon_kinetics", {
+    source: base_skin.mesh, steps: 2, step_s: 0.02, mass_kg: 9434.000, rest_height_m: 3.900,
+    pivot_m: [0.0, 0.0, 0.0], initial_spring_displacement_m: 0.008, initial_spring_velocity_m_s: 0.0
+});
+let eont_10d = capability.invoke("qualia.manifold.compile_ssm1_and_eont_affordances", {
+    source: skl2.container_10d,
+    taxon_iri: "https://qualia.poiesis.org/entities/field-observatory-dome",
+    envelope: {
+        length_m: [2.205, 10.290],
+        width_m: [2.205, 10.290],
+        height_m: [1.755, 8.190],
+        mass_kg: [5785.000, 13795.000]
+    },
+    frame_mass_kg: 8900.00,
+    phenotypes: [
+        { mesh: base_skin.mesh, mass_kg: 8900.00 },
+        { mesh: pheno_a.mesh, mass_kg: 8366.00 },
+        { mesh: pheno_b.mesh, mass_kg: 9434.00 }
+    ],
+    mode_count: 2,
+    affordances: [
+        {action_iri:"https://qualia.poiesis.org/entities/field-observatory-dome#act_slew_observatory_dome",anchor_joint_iri:"https://qualia.poiesis.org/entities/field-observatory-dome#masonry_drum",capability_iri:"https://qualia.poiesis.org/ontology#ArtefactAffordance",topic_iri:"https://qualia.poiesis.org/topic/celestial_icrf_tracking",category:"physical"},
+        {action_iri:"https://qualia.poiesis.org/entities/field-observatory-dome#act_couple_optical_telescope",anchor_joint_iri:"https://qualia.poiesis.org/entities/field-observatory-dome#masonry_drum",capability_iri:"https://qualia.poiesis.org/ontology#ArtefactAffordance",topic_iri:"https://qualia.poiesis.org/topic/stromlo_sky_survey",category:"physical"}
+    ],
+    developmental_keyframes: [
+        { age_days: 0.0, stage: 1, crown_scale: 0.98, trunk_scale: 0.98, lai_multiplier: 0.96 },
+        { age_days: 3650.0, stage: 2, crown_scale: 1.00, trunk_scale: 1.00, lai_multiplier: 1.00 }
+    ]
+});
+let gtop_res = capability.invoke("qualia.topology.harbour_gtop_geometry_graphs", {
+    source: base_skin.mesh,
+    geometry_iri: "https://qualia.poiesis.org/entities/field-observatory-dome#gtop",
+    metric_regime: "Euclidean",
+    graphs: [{
+        graph_iri: "https://qualia.poiesis.org/entities/field-observatory-dome#poiesis_planting_and_stocking_sockets",
+        role: "SemanticOverlay",
+        morphology: "DirectedMultigraph",
+        anchors: [
+            { domain: "Vertex", cell_index: 0 },
+            { domain: "Vertex", cell_index: 1 },
+            { domain: "Vertex", cell_index: 2 },
+            { domain: "Vertex", cell_index: 3 }
+        ],
+        edges: []
+    }]
+});
+let xpbd_state = capability.invoke("hypermedia.kinetics.step_island_xpbd", {
+    bodies: [
+        { id: "root", position: [0.0, 1.365, 0.0], velocity: [0.0, 0.0, 0.0], radius: 1.715, inv_mass: 0.0 },
+        { id: "coupled", position: [0.0, 2.535, 0.1], velocity: [0.0, 0.0, 0.1], radius: 1.078, inv_mass: 0.05 }
+    ],
+    area_override: { bounds_min: [-24.0, -1.0, -24.0], bounds_max: [24.0, 24.0, 24.0], gravity: [0.0, -9.81, 0.0], linear_damping: 0.22, wind: [0.4, 0.0, 0.2] },
+    dt: 0.016, steps: 4, substeps: 2, ground_y: 0.0
+});
+let nla_eval = capability.invoke("hypermedia.kinetics.evaluate_nla_channelbag", {
+    strips: [{name:"rest_alert",start_time:0.00,end_time:1.25,weight:1.0,blend_mode:"replace",start_val:[0.0,0.0,0.0],end_val:[0.0,0.060,0.0],transition:"sine"},{name:"slew_azimuth_turret",start_time:0.15,end_time:1.37,weight:1.0,blend_mode:"replace",start_val:[0.0,0.0,0.0],end_val:[0.0,0.070,0.0],transition:"sine"},{name:"open_zenith_shutter",start_time:0.30,end_time:1.49,weight:1.0,blend_mode:"replace",start_val:[0.0,0.0,0.0],end_val:[0.0,0.080,0.0],transition:"sine"}],
+    eval_time: 0.6
+});
+let kf_track = capability.invoke("hypermedia.kinetics.interpolate_keyframes", {
+    keyframes: [
+        { time: 0.0, value: [0.0, 0.0, 0.0] },
+        { time: 0.6, value: [0.0, 0.22, 0.0] },
+        { time: 1.2, value: [0.0, 0.0, 0.0] }
+    ],
+    fps: 24, duration: 1.2, easing: "smoothstep", property: "rotation"
+});
+let ik_chain = capability.invoke("hypermedia.kinetics.solve_two_bone_ik", {
+    root: [0.0, 1.950, 0.0], target: [0.15, 0.0, 0.15], pole: [0.0, 2.925, 0.35],
+    upper_length: 1.248, lower_length: 1.170
+});
+let motor_fti = capability.invoke("hypermedia.kinetics.interpolate_motor_fti", {
+    prev_position: [0.0, 0.0, 0.0], prev_rotation: [0.0, 0.0, 0.0, 1.0],
+    curr_position: [0.0, 0.005, 0.05], curr_rotation: [0.0, 0.0218, 0.0, 0.9997], alpha: 0.5, teleport: false
+});
+let lod1_mesh = capability.invoke("hypermedia.manifold.simplify", { mesh: frame_mesh, mode: "decimate", target_triangles: 960, max_error: 0.04 });
+let lod2_mesh = capability.invoke("hypermedia.manifold.simplify", { mesh: frame_mesh, mode: "decimate", target_triangles: 320, max_error: 0.09 });
+let lod1_10d = capability.invoke("hypermedia.manifold.compile_10d_pbr", { mesh: lod1_mesh, albedo: surface_maps.colour, entity_iri: "https://qualia.poiesis.org/entities/field-observatory-dome#lod1", topology: true, spatial_index: true });
+let lod2_10d = capability.invoke("hypermedia.manifold.compile_10d_pbr", { mesh: lod2_mesh, albedo: surface_maps.colour, entity_iri: "https://qualia.poiesis.org/entities/field-observatory-dome#lod2", topology: true, spatial_index: true });
+let impostor_src = capability.invoke("hypermedia.manifold.compile_10d_pbr", {
+    mesh: lod1_mesh, bsdf_graph: bsdf.bsdf_json, entity_iri: "https://qualia.poiesis.org/entities/field-observatory-dome#impostor-src", topology: true, spatial_index: false
+});
+let impostor = capability.invoke("hypermedia.manifold.build_cluster_dag_and_impostor", {
+    source_10d: impostor_src, bake_octahedral_impostor: true, impostor_grid: 4, impostor_view_resolution: 16
+});
+let continuum_m64 = capability.invoke("hypermedia.geodesy.compile_m64", {
+    origin_lat_lon: [-35.324, 148.941], base_elevation_m: 512.0, grid_side: 16, record_mode: "strata",
+    strokes: [
+        { op: "raise", x: 8.0, y: 8.0, radius: 4.5, strength: 0.12, falloff: "gaussian" },
+        { op: "smooth", x: 8.0, y: 8.0, radius: 6.0, strength: 0.22, falloff: "gaussian" }
+    ]
+});
+let field_emf = capability.invoke("hypermedia.electromagnetics.compile_emf", {
+    origin: [-3.0, 0.0, -3.0], voxel_size: 1.5, grid_dims: [4, 3, 4], epoch_s: 1732060800.0,
+    sources: [{ position: [0.0, 2.340, 0.0], e_amplitude: [4.2, 3.6, 2.8], wavelength_nm: 555.0, phase: 0.0, stokes: [0.12, 0.0, 0.0] }],
+    dipoles: [{ position: [0.0, 1.560, 0.0], dipole_moment: [0.01, 0.03, 0.01], carrier_hz: 7.83, potential_v: 12.0, label: "ambient_field_coupling" }],
+    constitutive: { epsilon_r: 3.4, mu_r: 1.0, conductivity_s_per_m: 0.012, model: "made_world_embodiment_shell", label: "field-observatory-dome emf" }
+});
+let spectral_slice = capability.invoke("hypermedia.electromagnetics.render_spectral_slice", { emf: field_emf, axis: "z", slice_index: 1, width: 128, height: 128, exposure: 1.25 });
+let spectral_slice_png = capability.invoke("hypermedia.radiance.encode_rgba_png", { image: spectral_slice });
+let tone_a = capability.invoke("hypermedia.acoustics.synthesize_tone", { frequency: 128.0, sample_rate: 48000, frames: 2400, amplitude: 0.18 });
+let tone_b = capability.invoke("hypermedia.acoustics.synthesize_tone", { frequency: 256.0, sample_rate: 48000, frames: 1800, amplitude: 0.11 });
+let tone_filt = capability.invoke("hypermedia.acoustics.filter_biquad", { audio: tone_a, mode: "lowpass", cutoff_hz: 281.6, q: 0.72, gain_db: 0.0 });
+let mixed_cue = capability.invoke("hypermedia.acoustics.mix_tracks", {
+    tracks: [
+        { audio: tone_filt, gain: 0.78, offset_seconds: 0.0, fade_in_seconds: 0.01, fade_out_seconds: 0.03 },
+        { audio: tone_b, gain: 0.34, offset_seconds: 0.02, fade_in_seconds: 0.01, fade_out_seconds: 0.02 }
+    ],
+    master_gain: 0.64
+});
+let cue_qac = capability.invoke("hypermedia.acoustics.encode_aac", {
+    audio: mixed_cue, bitrate: 64000, format: "qac", species_id: "field-observatory-dome", cue_profile: "acoustic_pcm_stft_hoa_modal_v1"
+});
+let vbc = capability.invoke("qualia.vibe.decompile_merge_and_legislate_cof", {
+    op: "compile_vibe_bytecode",
+    parameters: { source: "actuation.vibe" }
+});
+
+let _chain_used = [xpbd_state, nla_eval, kf_track, ik_chain, motor_fti, spectral_slice];
+let mut asset = { files: [
+    { key: "field-observatory-dome.10d", resource: assembly.container_10d },
+    { key: "field-observatory-dome-pbr.10d", resource: eont_10d.container_10d },
+    { key: "lods/lod0.10d", resource: skinned.container_10d },
+    { key: "lods/lod1.10d", resource: lod1_10d },
+    { key: "lods/lod2.10d", resource: lod2_10d },
+    { key: "lods/impostor.10d", resource: impostor.asset },
+    { key: "field-observatory-dome-gtop.q42", resource: gtop_res.gtop },
+    { key: "field-observatory-dome-material.m64", resource: continuum_m64 },
+    { key: "field-observatory-dome-field.emf", resource: field_emf },
+    { key: "field-observatory-dome-cue.qac", resource: cue_qac },
+    { key: "actuation.vbc", resource: vbc },
+    { key: "surface-albedo.png", resource: surface_pbr_set.colour },
+    { key: "surface-normal.png", resource: surface_pbr_set.normal },
+    { key: "surface-orm.png", resource: surface_pbr_set.orm },
+    { key: "spectral-slice.png", resource: spectral_slice_png },
+    { key: "turnaround.png", resource: assembly.turntable_png },
+    { key: "blueprint.svg", resource: assembly.blueprint_svg }
+] };

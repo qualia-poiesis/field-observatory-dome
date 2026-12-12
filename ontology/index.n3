@@ -1,0 +1,9 @@
+@prefix poiesis: <https://qualia.poiesis.org/ontology#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix ocs: <https://webizen.au/ontology/ocs#> .
+
+<https://qualia.poiesis.org/entities/field-observatory-dome> a poiesis:MadeWorldArtefact ;
+    dct:title "Azimuthal Patinated-Bronze & Limestone Field Observatory Dome" ;
+    ocs:epistemicClass "Empirical" ;
+    poiesis:hasPlantingSocket <https://qualia.poiesis.org/entities/field-observatory-dome#socket-planting-aref> ;
+    poiesis:hasStockingSocket <https://qualia.poiesis.org/entities/field-observatory-dome#socket-stocking-aref> .
