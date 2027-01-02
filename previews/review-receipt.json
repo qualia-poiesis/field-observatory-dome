@@ -61,13 +61,13 @@
   "scope": "native readback PNG projection; not model acceptance or an adapter capability receipt",
   "source": {
     "bytes": 238592,
-    "path": "\\\\?\\C:\\github\\poiesis\\field-observatory-dome\\dist\\field-observatory-dome.10d",
+    "path": "field-observatory-dome/dist/field-observatory-dome.10d",
     "sha256": "6c6480e0915833297fbe8bb2d4184c96cfefe259c014b6e6a2279893cc2b142e"
   },
   "textures": {
     "asset_key": "outputs/field-observatory-dome.10d",
     "auto_discovered": true,
-    "hmc_path": "\\\\?\\C:\\github\\poiesis\\field-observatory-dome\\dist\\field-observatory-dome.hmc",
+    "hmc_path": "field-observatory-dome/dist/field-observatory-dome.hmc",
     "hmc_sha256": "98474e9cd05c3905b0901760c4c071d281a2d81ea4d70b8b2d97b6d76910ccbc",
     "requested": 0,
     "resident": 0
