@@ -42,7 +42,7 @@
         0.40824830532073975
       ]
     },
-    "materials": "canonical-MAT1",
+    "materials": "canonical-MAT5",
     "normals": "authored",
     "requested_camera_distance": 11.215670585632324,
     "screen_space_ao_available": true,
@@ -60,16 +60,21 @@
   "schema": "synth.native-10d-preview/v1",
   "scope": "native readback PNG projection; not model acceptance or an adapter capability receipt",
   "source": {
-    "bytes": 238144,
-    "path": "\\/?/<workspace>/poiesis\\field-observatory-dome/dist\\field-observatory-dome.10d",
-    "sha256": "3315c5d38de7ba7a2e930cbf5763a6f3b41deeeb11115925b8832328fa1f09c5"
+    "bytes": 238592,
+    "path": "\\\\?\\C:\\github\\poiesis\\field-observatory-dome\\dist\\field-observatory-dome.10d",
+    "sha256": "6c6480e0915833297fbe8bb2d4184c96cfefe259c014b6e6a2279893cc2b142e"
   },
   "textures": {
-    "status": "no HMC supplied; renderer fallback textures may be used"
+    "asset_key": "outputs/field-observatory-dome.10d",
+    "auto_discovered": true,
+    "hmc_path": "\\\\?\\C:\\github\\poiesis\\field-observatory-dome\\dist\\field-observatory-dome.hmc",
+    "hmc_sha256": "98474e9cd05c3905b0901760c4c071d281a2d81ea4d70b8b2d97b6d76910ccbc",
+    "requested": 0,
+    "resident": 0
   },
   "views": [
     {
-      "bytes": 246613,
+      "bytes": 692805,
       "camera_distance_applied": 11.215670585632324,
       "camera_distance_requested": 11.215670585632324,
       "camera_pitch": 0.2800000011920929,
@@ -80,12 +85,12 @@
       ],
       "camera_yaw": 0.7200000286102295,
       "file": "three-quarter-view-assumed.png",
-      "height": 2048,
-      "sha256": "fefc6f7eaca5a6f01ce6d3b56e370ae11f73fb538aa5776412bf29959929a19e",
-      "width": 2048
+      "height": 768,
+      "sha256": "9b59cf75cfa9cf5a57bc5db2e468b44cf51c9e06863d77d82edf1459693798c5",
+      "width": 768
     },
     {
-      "bytes": 219634,
+      "bytes": 686733,
       "camera_distance_applied": 11.215670585632324,
       "camera_distance_requested": 11.215670585632324,
       "camera_pitch": 0.11999999731779099,
@@ -96,12 +101,12 @@
       ],
       "camera_yaw": 1.5707963705062866,
       "file": "side-view-assumed.png",
-      "height": 2048,
-      "sha256": "16146ea309687d78a86dec7517b89ae929cf231a593370c30542b82e9f45a098",
-      "width": 2048
+      "height": 768,
+      "sha256": "3650830d548304f6b12f3b3500374952d6ca83a3c098d438c37fd901346ce9df",
+      "width": 768
     },
     {
-      "bytes": 290184,
+      "bytes": 692420,
       "camera_distance_applied": 11.215670585632324,
       "camera_distance_requested": 11.215670585632324,
       "camera_pitch": 0.11999999731779099,
@@ -112,9 +117,9 @@
       ],
       "camera_yaw": 0.0,
       "file": "front-view-assumed.png",
-      "height": 2048,
-      "sha256": "c6b09028a695a60091ae5f7a18fc24e1f8c2c2aa8694306fd9dbc580f41c8989",
-      "width": 2048
+      "height": 768,
+      "sha256": "48fa06f50e2b55ef61e52989b6359cc3abe7dc013e15680b269e2d69b9cb0187",
+      "width": 768
     }
   ]
 }
